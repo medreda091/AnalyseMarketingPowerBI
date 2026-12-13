@@ -1,0 +1,11 @@
+CampagneId,Campagne,CanalId,Objectif,TypeCampagne
+1,Marque,1,Acquisition,Recherche de marque
+2,Générique maison,1,Acquisition,Recherche générique
+3,Prospection sociale,2,Acquisition,Prospection
+4,Retargeting social,2,Retargeting,Retargeting
+5,Newsletter,3,Fidélisation,Newsletter
+6,Relance panier,3,Retargeting,Relance panier
+7,Comparateurs,4,Acquisition,Comparateurs de prix
+8,Codes promo,4,Acquisition,Codes promo
+9,Bannières prospection,5,Notoriété,Prospection
+10,Bannières retargeting,5,Retargeting,Retargeting
