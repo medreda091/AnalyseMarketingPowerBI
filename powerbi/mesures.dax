@@ -1,0 +1,121 @@
+// Mesures DAX du modèle AnalyseMarketingPowerBI.
+// À créer une par une dans Power BI Desktop, dans une table vide "_Mesures"
+// (Accueil > Entrer des données, puis supprimer la colonne par défaut).
+// Points d'attention :
+// - tous les ratios sont des divisions de sommes, jamais des moyennes
+//   de ratios mensuels : un ROAS annuel se calcule sur les totaux
+//   annuels, sinon les petits mois pèsent autant que décembre ;
+// - DIVIDE évite les erreurs de division par zéro sur les contextes
+//   vides (filtre sans ligne) ;
+// - l'attribution est au dernier clic, simplifiée : le revenu d'un
+//   achat est rattaché en entier à la campagne du clic ;
+// - les mesures N-1 et cumul annuel exigent que DimMois soit marquée
+//   comme table de dates (colonne DateDebut) ;
+// - le CAC divise la dépense par les seuls nouveaux clients : un
+//   canal de fidélisation comme l'emailing peut donc afficher un
+//   ROAS excellent et un CAC seulement correct, ce n'est pas une
+//   contradiction, les deux mesures ne répondent pas à la même
+//   question.
+// Formats conseillés indiqués en commentaire au-dessus de chaque mesure.
+
+// Format : monnaie, 0 décimale
+Dépense totale =
+SUM(FaitsCampagnes[Depense])
+
+// Format : monnaie, 0 décimale
+Revenu attribué =
+SUM(FaitsCampagnes[Revenu])
+
+// Format : nombre entier, séparateur de milliers
+Impressions totales =
+SUM(FaitsCampagnes[Impressions])
+
+// Format : nombre entier, séparateur de milliers
+Clics totaux =
+SUM(FaitsCampagnes[Clics])
+
+// Format : nombre entier, séparateur de milliers
+Leads totaux =
+SUM(FaitsCampagnes[Leads])
+
+// Format : nombre entier, séparateur de milliers
+Conversions totales =
+SUM(FaitsCampagnes[Conversions])
+
+// Format : nombre entier, séparateur de milliers
+Nouveaux clients totaux =
+SUM(FaitsCampagnes[NouveauxClients])
+
+// Taux de clic : part des impressions qui produisent un clic.
+// Format : pourcentage, 2 décimales
+CTR =
+DIVIDE([Clics totaux], [Impressions totales])
+
+// Coût par clic moyen.
+// Format : monnaie, 2 décimales
+CPC =
+DIVIDE([Dépense totale], [Clics totaux])
+
+// Part des clics qui deviennent des leads (visite qualifiée).
+// Format : pourcentage, 1 décimale
+Taux de lead =
+DIVIDE([Leads totaux], [Clics totaux])
+
+// Part des clics qui aboutissent à un achat, toutes étapes confondues.
+// Format : pourcentage, 2 décimales
+Taux de conversion clic =
+DIVIDE([Conversions totales], [Clics totaux])
+
+// Format : monnaie, 2 décimales
+Coût par lead =
+DIVIDE([Dépense totale], [Leads totaux])
+
+// Format : monnaie, 2 décimales
+Coût par conversion =
+DIVIDE([Dépense totale], [Conversions totales])
+
+// Coût d'acquisition d'un nouveau client : la dépense rapportée aux
+// seuls nouveaux clients, pas à toutes les conversions.
+// Format : monnaie, 2 décimales
+CAC =
+DIVIDE([Dépense totale], [Nouveaux clients totaux])
+
+// Retour sur dépense publicitaire : euros de revenu attribué par
+// euro dépensé. En dessous de 1, la campagne coûte plus qu'elle ne
+// rapporte en revenu direct.
+// Format : nombre décimal, 2 décimales
+ROAS =
+DIVIDE([Revenu attribué], [Dépense totale])
+
+// Panier moyen des conversions attribuées.
+// Format : monnaie, 2 décimales
+Revenu par conversion =
+DIVIDE([Revenu attribué], [Conversions totales])
+
+// Part du budget du contexte courant (un canal, une campagne) dans
+// le budget total, filtres de période conservés.
+// Format : pourcentage, 1 décimale
+Part de dépense =
+DIVIDE(
+    [Dépense totale],
+    CALCULATE([Dépense totale], ALL(DimCanal), ALL(DimCampagne))
+)
+
+// Revenu de la même période l'année précédente.
+// Format : monnaie, 0 décimale
+Revenu N-1 =
+CALCULATE(
+    [Revenu attribué],
+    SAMEPERIODLASTYEAR(DimMois[DateDebut])
+)
+
+// Évolution du revenu par rapport à l'année précédente.
+// Format : pourcentage, 1 décimale
+Évolution du revenu N-1 =
+DIVIDE([Revenu attribué] - [Revenu N-1], [Revenu N-1])
+
+// Revenu cumulé depuis le 1er janvier de l'année du contexte :
+// à poser sur un axe mensuel pour suivre l'avancement annuel.
+// Format : monnaie, 0 décimale
+Revenu cumulé annuel =
+TOTALYTD([Revenu attribué], DimMois[DateDebut])
